@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="640" height="420" rx="12" fill="#F4F5F7"/>
+  <rect x="20" y="20" width="600" height="44" rx="8" fill="#FFFFFF" stroke="#DFE1E6"/>
+  <text x="36" y="48" font-size="18" font-weight="600" fill="#172B4D">Sprint Board — JIRA</text>
+  <!-- Columns -->
+  <g>
+    <rect x="20" y="80" width="190" height="320" rx="8" fill="#EBECF0"/>
+    <rect x="225" y="80" width="190" height="320" rx="8" fill="#EBECF0"/>
+    <rect x="430" y="80" width="190" height="320" rx="8" fill="#EBECF0"/>
+    <text x="36" y="104" font-size="13" font-weight="700" fill="#5E6C84">TO DO</text>
+    <text x="241" y="104" font-size="13" font-weight="700" fill="#5E6C84">IN PROGRESS</text>
+    <text x="446" y="104" font-size="13" font-weight="700" fill="#5E6C84">DONE</text>
+  </g>
+  <!-- Cards -->
+  <g font-size="12" fill="#172B4D">
+    <rect x="32" y="118" width="166" height="64" rx="6" fill="#FFFFFF" stroke="#DFE1E6"/>
+    <text x="44" y="140">Set up login page</text>
+    <rect x="40" y="152" width="46" height="18" rx="4" fill="#0052CC"/>
+    <text x="48" y="165" font-size="11" fill="#FFFFFF">PROJ-12</text>
+
+    <rect x="32" y="194" width="166" height="64" rx="6" fill="#FFFFFF" stroke="#DFE1E6"/>
+    <text x="44" y="216">Design DB schema</text>
+    <rect x="40" y="228" width="46" height="18" rx="4" fill="#0052CC"/>
+    <text x="48" y="241" font-size="11" fill="#FFFFFF">PROJ-13</text>
+
+    <rect x="237" y="118" width="166" height="64" rx="6" fill="#FFFFFF" stroke="#DFE1E6"/>
+    <text x="249" y="140">Build API endpoints</text>
+    <rect x="245" y="152" width="46" height="18" rx="4" fill="#FF8B00"/>
+    <text x="253" y="165" font-size="11" fill="#FFFFFF">PROJ-9</text>
+
+    <rect x="442" y="118" width="166" height="64" rx="6" fill="#FFFFFF" stroke="#DFE1E6"/>
+    <text x="454" y="140">Project kickoff</text>
+    <rect x="450" y="152" width="46" height="18" rx="4" fill="#36B37E"/>
+    <text x="458" y="165" font-size="11" fill="#FFFFFF">PROJ-1</text>
+
+    <rect x="442" y="194" width="166" height="64" rx="6" fill="#FFFFFF" stroke="#DFE1E6"/>
+    <text x="454" y="216">Repo &amp; CI setup</text>
+    <rect x="450" y="228" width="46" height="18" rx="4" fill="#36B37E"/>
+    <text x="458" y="241" font-size="11" fill="#FFFFFF">PROJ-4</text>
+  </g>
+</svg>

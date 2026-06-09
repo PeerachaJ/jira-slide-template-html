@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Getting Started with Jira — Training</title>
+
+<!-- Display: Fraunces (characterful serif) · UI/body: Archivo · mono: Space Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     DESIGN SYSTEM — "Editorial Swiss-tech"
+     deep ink canvas · electric blue accent · warm coral spark
+     ============================================================ */
+  :root{
+    --ink:#0B1120;          /* near-black navy canvas      */
+    --ink-2:#111A2E;
+    --paper:#F7F4EC;        /* warm off-white slide surface */
+    --paper-line:#E4DFD2;
+    --graphite:#1C2436;
+    --text:#16203A;         /* body text on paper          */
+    --muted:#6A7488;
+    --blue:#2B5CFF;         /* electric accent             */
+    --blue-deep:#1E3FB0;
+    --coral:#FF5C39;        /* warm spark                  */
+    --green:#1FAE6B;
+    --amber:#F5A623;
+
+    --sidebar-w:288px;
+    --sidebar-w-collapsed:64px;
+
+    --font-display:"Fraunces", Georgia, serif;
+    --font-ui:"Archivo", system-ui, sans-serif;
+    --font-mono:"Space Mono", ui-monospace, monospace;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    font-family:var(--font-ui);
+    color:var(--paper);
+    background:var(--ink);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- App shell ---------- */
+  .app{ display:flex; height:100vh; width:100vw; overflow:hidden; }
+
+  /* ====================  SIDEBAR  ==================== */
+  .sidebar{
+    width:var(--sidebar-w);
+    flex:0 0 var(--sidebar-w);
+    background:
+      linear-gradient(180deg, var(--ink-2), var(--ink));
+    display:flex; flex-direction:column;
+    transition:width .32s cubic-bezier(.65,.05,.36,1), flex-basis .32s cubic-bezier(.65,.05,.36,1);
+    overflow:hidden;
+    position:relative;
+    border-right:1px solid rgba(255,255,255,.06);
+  }
+  /* faint vertical hairline grid in the rail */
+  .sidebar::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:32px 100%;
+    opacity:.6;
+  }
+  .app.collapsed .sidebar{
+    width:var(--sidebar-w-collapsed);
+    flex-basis:var(--sidebar-w-collapsed);
+  }
+
+  .sidebar-head{
+    display:flex; align-items:center; gap:14px;
+    padding:22px 20px 20px;
+    position:relative; z-index:1;
+  }
+  .toggle-btn{
+    flex:0 0 auto; width:38px; height:38px;
+    border:1px solid rgba(255,255,255,.16); border-radius:11px;
+    background:rgba(255,255,255,.04);
+    color:var(--paper); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:.2s;
+  }
+  .toggle-btn:hover{ background:var(--blue); border-color:var(--blue); transform:translateY(-1px); }
+  .toggle-btn svg{ width:18px; height:18px; }
+  .brand{ overflow:hidden; }
+  .brand .eyebrow{
+    font-family:var(--font-mono); font-size:10px; letter-spacing:.22em;
+    color:var(--coral); text-transform:uppercase; white-space:nowrap;
+  }
+  .brand .name{
+    font-family:var(--font-display); font-weight:900; font-size:21px;
+    line-height:1; letter-spacing:-.01em; white-space:nowrap; margin-top:3px;
+  }
+  .app.collapsed .brand{ display:none; }
+
+  .nav{ flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:8px 0 18px; position:relative; z-index:1; }
+  .nav::-webkit-scrollbar{ width:6px; }
+  .nav::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.12); border-radius:3px; }
+  .app.collapsed .nav{ opacity:0; pointer-events:none; }
+
+  .nav-section{
+    font-family:var(--font-mono); font-size:10px; letter-spacing:.2em;
+    text-transform:uppercase; color:#56607A;
+    padding:18px 22px 8px; white-space:nowrap;
+    display:flex; align-items:center; gap:10px;
+  }
+  .nav-section::after{ content:""; flex:1; height:1px; background:rgba(255,255,255,.08); }
+
+  .nav-item{
+    display:flex; align-items:baseline; gap:14px;
+    padding:10px 22px; cursor:pointer;
+    color:#9AA4BC; white-space:nowrap;
+    position:relative; transition:color .18s, background .18s;
+  }
+  .nav-item:hover{ color:#fff; background:rgba(255,255,255,.03); }
+  .nav-item .nav-num{
+    font-family:var(--font-mono); font-size:11px; color:#56607A;
+    flex:0 0 auto; width:22px;
+  }
+  .nav-item .nav-label{
+    font-size:14.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis;
+  }
+  .nav-item.active{ color:#fff; }
+  .nav-item.active .nav-num{ color:var(--coral); }
+  .nav-item.active::before{
+    content:""; position:absolute; left:0; top:6px; bottom:6px; width:3px;
+    background:var(--coral); border-radius:0 3px 3px 0;
+  }
+
+  .sidebar-foot{
+    padding:16px 22px; font-family:var(--font-mono); font-size:10px;
+    letter-spacing:.12em; color:#46506A; border-top:1px solid rgba(255,255,255,.06);
+    white-space:nowrap; position:relative; z-index:1;
+  }
+  .app.collapsed .sidebar-foot{ display:none; }
+
+  /* ====================  MAIN STAGE  ==================== */
+  .main{
+    flex:1 1 auto; position:relative; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(120% 120% at 78% 12%, #16213f 0%, transparent 55%),
+      radial-gradient(100% 100% at 12% 92%, #1a1330 0%, transparent 50%),
+      var(--ink);
+  }
+  /* dot-grain texture overlay */
+  .main::before{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px);
+    background-size:22px 22px;
+  }
+
+  .stage{
+    position:relative; width:1280px; height:720px;
+    transform-origin:center center;
+    filter:drop-shadow(0 40px 80px rgba(0,0,0,.55));
+  }
+
+  /* ---------- Slide surface ---------- */
+  .slide{
+    position:absolute; inset:0;
+    background:var(--paper);
+    border-radius:6px;
+    color:var(--text);
+    padding:48px 56px 72px;
+    display:none; flex-direction:column;
+    overflow:hidden;
+  }
+  .slide::before{   /* index number, top-right */
+    content:attr(data-index);
+    position:absolute; top:30px; right:40px;
+    font-family:var(--font-mono); font-size:13px; letter-spacing:.1em;
+    color:var(--muted);
+  }
+  .slide.active{ display:flex; animation:slideIn .5s cubic-bezier(.2,.7,.2,1); }
+  @keyframes slideIn{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:none; }
+  }
+
+  /* staggered entrance for header parts */
+  .slide.active .kicker{ animation:rise .55s both .04s; }
+  .slide.active .slide-title{ animation:rise .6s both .1s; }
+  .slide.active .slide-body{ animation:rise .65s both .2s; }
+  @keyframes rise{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:none;} }
+
+  .kicker{
+    font-family:var(--font-mono); font-size:13px; letter-spacing:.24em;
+    text-transform:uppercase; color:var(--coral);
+    display:flex; align-items:center; gap:12px; margin-bottom:14px;
+  }
+  .kicker::before{ content:""; width:26px; height:2px; background:var(--coral); }
+
+  .slide-title{
+    font-family:var(--font-display); font-weight:900;
+    font-size:44px; line-height:1.05; letter-spacing:-.02em; color:var(--ink);
+    max-width:20ch;
+    padding-bottom:20px; border-bottom:1px solid var(--paper-line);
+  }
+  .slide-body{ margin-top:34px; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+
+  .lead{ font-size:21px; line-height:1.55; color:var(--text); max-width:58ch; font-weight:400; }
+  em.hi{ font-style:normal; color:var(--blue); font-weight:700; }
+
+  /* bullet list — editorial, em-dash markers */
+  .bullet-list{ list-style:none; }
+  .bullet-list li{
+    position:relative; font-size:19px; line-height:1.45; font-weight:500;
+    padding:12px 0 12px 38px; border-bottom:1px solid var(--paper-line); color:var(--text);
+  }
+  .bullet-list li:last-child{ border-bottom:none; }
+  .bullet-list li::before{
+    content:""; position:absolute; left:0; top:21px; width:20px; height:3px; background:var(--blue);
+  }
+  .bullet-list li strong{ color:var(--ink); font-weight:800; }
+
+  /* numbered steps — big serif numerals */
+  .steps{ list-style:none; counter-reset:step; display:flex; flex-direction:column; gap:6px; }
+  .steps li{
+    counter-increment:step; display:flex; align-items:baseline; gap:22px;
+    font-size:19px; line-height:1.4; font-weight:500;
+    padding:13px 0; border-bottom:1px solid var(--paper-line);
+  }
+  .steps li:last-child{ border-bottom:none; }
+  .steps li::before{
+    content:counter(step,decimal-leading-zero);
+    font-family:var(--font-display); font-weight:900; font-size:28px;
+    color:var(--blue); flex:0 0 auto; width:48px; line-height:1;
+  }
+  .steps li strong{ color:var(--ink); font-weight:800; }
+
+  .callout{
+    margin-top:auto; display:flex; gap:16px; align-items:flex-start;
+    background:#fff; border:1px solid var(--paper-line);
+    border-left:4px solid var(--coral);
+    border-radius:8px; padding:16px 20px; font-size:16px; line-height:1.5; color:var(--text);
+  }
+  .callout .ico{ font-size:19px; line-height:1; }
+  .callout strong{ color:var(--ink); }
+
+  /* split: text + media */
+  .split{ display:flex; gap:54px; flex:1 1 auto; min-height:0; align-items:center; }
+  .split .col{ flex:1 1 46%; min-width:0; }
+  .media-frame{
+    flex:1 1 54%; height:100%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--graphite);
+    border-radius:10px; overflow:hidden; position:relative;
+    box-shadow:0 18px 40px rgba(11,17,32,.35);
+  }
+  .media-frame::after{   /* fine inner ring */
+    content:""; position:absolute; inset:0; border-radius:10px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); pointer-events:none;
+  }
+  .media-frame img, .media-frame video{ max-width:100%; max-height:100%; object-fit:contain; display:block; }
+  .media-frame iframe{ width:100%; height:100%; border:0; }
+
+  /* agenda — numbered index list */
+  .agenda{ display:grid; grid-template-columns:1fr 1fr; gap:0 64px; }
+  .agenda .item{
+    display:flex; align-items:baseline; gap:16px;
+    font-size:19px; font-weight:600; padding:14px 4px;
+    border-bottom:1px solid var(--paper-line); color:var(--ink);
+    transition:padding-left .2s;
+  }
+  .agenda .item:hover{ padding-left:12px; }
+  .agenda .num{
+    font-family:var(--font-mono); font-size:13px; color:var(--coral); flex:0 0 auto;
+  }
+
+  /* ----- Title slide: asymmetric, dark, bold ----- */
+  .slide.cover{
+    background:var(--ink);
+    color:var(--paper);
+    padding:0; justify-content:center;
+  }
+  .slide.cover::before, .slide.cover::after{ display:none; }
+  .cover-grid{
+    display:grid; grid-template-columns:1.4fr 1fr; height:100%;
+  }
+  .cover-left{ padding:64px; display:flex; flex-direction:column; justify-content:space-between; }
+  .cover-right{
+    position:relative; border-left:1px solid rgba(255,255,255,.1);
+    background:
+      radial-gradient(80% 80% at 70% 30%, rgba(43,92,255,.35), transparent 60%),
+      radial-gradient(70% 70% at 30% 80%, rgba(255,92,57,.28), transparent 60%);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .cover-mark{
+    font-family:var(--font-display); font-weight:900; font-size:230px; line-height:.8;
+    color:rgba(255,255,255,.07); letter-spacing:-.04em;
+    position:absolute; user-select:none;
+  }
+  .cover-chip{
+    position:relative; font-family:var(--font-mono); font-size:13px; letter-spacing:.2em;
+    color:#fff; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18);
+    padding:10px 16px; border-radius:30px;
+  }
+  .cover .eyebrow{
+    font-family:var(--font-mono); font-size:13px; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--coral); display:flex; align-items:center; gap:12px;
+  }
+  .cover .eyebrow::before{ content:""; width:30px; height:2px; background:var(--coral); }
+  .cover h1{
+    font-family:var(--font-display); font-weight:900; font-size:68px; line-height:.98;
+    letter-spacing:-.03em; color:#fff; margin:22px 0;
+  }
+  .cover h1 .accent{ color:var(--blue); font-style:italic; }
+  .cover .deck-sub{ font-size:22px; color:#9AA4BC; max-width:34ch; line-height:1.5; }
+  .cover .meta-row{
+    display:flex; gap:36px; font-family:var(--font-mono); font-size:12px; letter-spacing:.1em;
+    color:#6A7488; text-transform:uppercase;
+  }
+  .cover .meta-row b{ color:#fff; font-weight:700; display:block; margin-top:4px; font-size:13px; }
+
+  /* ====================  CONTROLS  ==================== */
+  .controls{
+    position:absolute; left:0; right:0; bottom:0; z-index:6;
+    display:flex; align-items:center; gap:18px;
+    padding:18px 30px 20px;
+  }
+  .nav-btn{
+    border:1px solid rgba(255,255,255,.16); cursor:pointer;
+    background:rgba(255,255,255,.04); color:var(--paper);
+    padding:11px 20px; border-radius:11px;
+    font-family:var(--font-ui); font-size:14px; font-weight:600;
+    display:flex; align-items:center; gap:8px; transition:.2s;
+  }
+  .nav-btn:hover:not(:disabled){ background:var(--blue); border-color:var(--blue); transform:translateY(-1px); }
+  .nav-btn:disabled{ opacity:.25; cursor:default; }
+  .counter{ font-family:var(--font-mono); font-size:14px; color:#fff; min-width:64px; text-align:center; letter-spacing:.08em; }
+  .counter b{ color:var(--coral); }
+  .progress{ flex:1 1 auto; height:3px; background:rgba(255,255,255,.12); border-radius:2px; overflow:hidden; }
+  .progress-bar{ height:100%; width:0; background:linear-gradient(90deg,var(--blue),var(--coral)); transition:width .4s cubic-bezier(.2,.7,.2,1); }
+
+  .hint{
+    position:absolute; top:18px; right:24px; z-index:6;
+    font-family:var(--font-mono); font-size:11px; letter-spacing:.1em;
+    color:rgba(255,255,255,.4);
+  }
+  .hint kbd{
+    font-family:var(--font-mono); background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16); border-radius:5px; padding:1px 6px; color:#fff;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <button class="toggle-btn" id="toggle" title="Collapse sidebar" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M3 6h18M3 12h18M3 18h18"/>
+        </svg>
+      </button>
+      <div class="brand">
+        <div class="eyebrow">User Training</div>
+        <div class="name">Jira&nbsp;101</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav"><!-- built by JS --></nav>
+    <div class="sidebar-foot">v0.2 · DRAFT</div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="hint">Navigate <kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd></div>
+
+    <div class="stage" id="stage">
+
+      <!-- 1. COVER -->
+      <section class="slide cover" data-section="Introduction" data-title="Welcome" data-index="">
+        <div class="cover-grid">
+          <div class="cover-left">
+            <div class="cover-chip">JIRA · ONBOARDING SESSION</div>
+            <div>
+              <div class="eyebrow">Getting Started</div>
+              <h1>Getting Started<br>with <span class="accent">Jira</span></h1>
+              <p class="deck-sub">A practical, hands-on introduction to planning and tracking work as a team.</p>
+            </div>
+            <div class="meta-row">
+              <div>Audience<b>New team members</b></div>
+              <div>Duration<b>~45 minutes</b></div>
+              <div>Format<b>Live walkthrough</b></div>
+            </div>
+          </div>
+          <div class="cover-right">
+            <div class="cover-mark">J</div>
+            <div class="cover-chip" style="z-index:1">7 SLIDES</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. AGENDA -->
+      <section class="slide" data-section="Introduction" data-title="Agenda">
+        <div class="kicker">Overview</div>
+        <h2 class="slide-title">What we'll cover</h2>
+        <div class="slide-body">
+          <div class="agenda">
+            <div class="item"><span class="num">01</span><span>What is Jira?</span></div>
+            <div class="item"><span class="num">02</span><span>Projects &amp; issues</span></div>
+            <div class="item"><span class="num">03</span><span>The board &amp; workflow</span></div>
+            <div class="item"><span class="num">04</span><span>Creating an issue</span></div>
+            <div class="item"><span class="num">05</span><span>Video walkthrough</span></div>
+            <div class="item"><span class="num">06</span><span>Tips &amp; next steps</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. WHAT IS JIRA -->
+      <section class="slide" data-section="Core Concepts" data-title="What is Jira?">
+        <div class="kicker">Core Concepts</div>
+        <h2 class="slide-title">What is Jira?</h2>
+        <div class="slide-body">
+          <p class="lead">Jira is a tool for planning, tracking, and managing work. Teams use it to break projects into <em class="hi">trackable pieces</em> and see progress at a glance.</p>
+          <ul class="bullet-list" style="margin-top:34px">
+            <li><strong>Projects</strong> — a container for a team's work</li>
+            <li><strong>Issues</strong> — individual tasks, bugs, or stories</li>
+            <li><strong>Workflows</strong> — the stages an issue moves through</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. THE BOARD (text + image) -->
+      <section class="slide" data-section="Core Concepts" data-title="The Jira Board">
+        <div class="kicker">Core Concepts</div>
+        <h2 class="slide-title">The Jira board</h2>
+        <div class="slide-body">
+          <div class="split">
+            <div class="col">
+              <ul class="bullet-list">
+                <li>Columns represent <strong>workflow stages</strong></li>
+                <li>Each card is an <strong>issue</strong> you can open</li>
+                <li>Drag cards across to <strong>update status</strong></li>
+                <li>See the whole team's progress live</li>
+              </ul>
+            </div>
+            <div class="media-frame">
+              <img src="images/board-placeholder.svg" alt="Example Jira sprint board">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CREATING AN ISSUE (steps) -->
+      <section class="slide" data-section="How To" data-title="Creating an Issue">
+        <div class="kicker">How To</div>
+        <h2 class="slide-title">Creating an issue</h2>
+        <div class="slide-body">
+          <ol class="steps">
+            <li>Click the <strong>Create</strong> button in the top bar</li>
+            <li>Choose the <strong>project</strong> and <strong>issue type</strong></li>
+            <li>Add a clear <strong>summary</strong> and description</li>
+            <li>Set the <strong>assignee</strong> &amp; priority, then <strong>Create</strong></li>
+          </ol>
+          <div class="callout">
+            <span class="ico">✺</span>
+            <span>A good summary is short and specific — e.g. <strong>"Login button unresponsive on mobile"</strong>.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. VIDEO WALKTHROUGH (text + video) -->
+      <section class="slide" data-section="How To" data-title="Video Walkthrough">
+        <div class="kicker">How To</div>
+        <h2 class="slide-title">Video walkthrough</h2>
+        <div class="slide-body">
+          <div class="split">
+            <div class="col">
+              <p class="lead">Watch a short walkthrough of the full issue lifecycle — from creation to <em class="hi">Done</em>.</p>
+              <ul class="bullet-list" style="margin-top:26px">
+                <li>Create &amp; assign</li>
+                <li>Move across the board</li>
+                <li>Close it out</li>
+              </ul>
+            </div>
+            <div class="media-frame">
+              <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+                title="Video walkthrough placeholder"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. SUMMARY -->
+      <section class="slide" data-section="Wrap Up" data-title="Summary &amp; Q&amp;A">
+        <div class="kicker">Wrap Up</div>
+        <h2 class="slide-title">Summary &amp; next steps</h2>
+        <div class="slide-body">
+          <ul class="bullet-list">
+            <li>Jira tracks work as <strong>issues</strong> inside <strong>projects</strong></li>
+            <li>The <strong>board</strong> shows status across the workflow</li>
+            <li>Practice: create your <strong>first issue</strong> today</li>
+          </ul>
+          <div class="callout">
+            <span class="ico">→</span>
+            <span>Questions? Reach out in the <strong>#jira-help</strong> channel.</span>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /stage -->
+
+    <!-- ============ CONTROLS ============ -->
+    <div class="controls">
+      <button class="nav-btn" id="prev">‹&nbsp; Prev</button>
+      <span class="counter" id="counter"><b>01</b> / 07</span>
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <button class="nav-btn" id="next">Next &nbsp;›</button>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  const app=document.getElementById('app');
+  const stage=document.getElementById('stage');
+  const slides=Array.from(document.querySelectorAll('.slide'));
+  const nav=document.getElementById('nav');
+  const counter=document.getElementById('counter');
+  const progress=document.getElementById('progressBar');
+  const prevBtn=document.getElementById('prev');
+  const nextBtn=document.getElementById('next');
+  const toggleBtn=document.getElementById('toggle');
+
+  let current=0;
+  const total=slides.length;
+  const pad2=n=>String(n).padStart(2,'0');
+
+  /* stamp index labels on slides (skip the cover) */
+  slides.forEach((s,i)=>{ if(!s.classList.contains('cover')) s.dataset.index=pad2(i+1)+' / '+pad2(total); });
+
+  /* ---- Build sidebar ---- */
+  let lastSection=null;
+  slides.forEach((slide,i)=>{
+    const section=slide.dataset.section||'';
+    if(section!==lastSection){
+      const h=document.createElement('div');
+      h.className='nav-section'; h.textContent=section;
+      nav.appendChild(h); lastSection=section;
+    }
+    const item=document.createElement('div');
+    item.className='nav-item';
+    item.innerHTML='<span class="nav-num">'+pad2(i+1)+'</span><span class="nav-label">'
+                   +(slide.dataset.title||('Slide '+(i+1)))+'</span>';
+    item.addEventListener('click',()=>goToSlide(i));
+    nav.appendChild(item);
+  });
+  const navItems=Array.from(nav.querySelectorAll('.nav-item'));
+
+  /* ---- Core navigation ---- */
+  function goToSlide(i){
+    current=Math.max(0,Math.min(total-1,i));
+    slides.forEach((s,idx)=>s.classList.toggle('active',idx===current));
+    navItems.forEach((n,idx)=>n.classList.toggle('active',idx===current));
+    counter.innerHTML='<b>'+pad2(current+1)+'</b> / '+pad2(total);
+    progress.style.width=((current+1)/total*100)+'%';
+    prevBtn.disabled=current===0;
+    nextBtn.disabled=current===total-1;
+    navItems[current].scrollIntoView({block:'nearest'});
+  }
+  const next=()=>goToSlide(current+1);
+  const prev=()=>goToSlide(current-1);
+  prevBtn.addEventListener('click',prev);
+  nextBtn.addEventListener('click',next);
+
+  /* ---- Keyboard ---- */
+  document.addEventListener('keydown',(e)=>{
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){ e.preventDefault(); next(); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prev(); }
+    else if(e.key==='Home'){ goToSlide(0); }
+    else if(e.key==='End'){ goToSlide(total-1); }
+  });
+
+  /* ---- Sidebar toggle ---- */
+  toggleBtn.addEventListener('click',()=>{
+    app.classList.toggle('collapsed');
+    setTimeout(fitStage,340);
+  });
+
+  /* ---- Fit fixed 16:9 stage into the main area ---- */
+  function fitStage(){
+    const main=stage.parentElement;
+    const padX=80, padY=110; /* room for controls + breathing space */
+    const scale=Math.min((main.clientWidth-padX)/1280,(main.clientHeight-padY)/720);
+    stage.style.transform='scale('+scale+')';
+  }
+  window.addEventListener('resize',fitStage);
+  window.addEventListener('load',fitStage);
+
+  goToSlide(0);
+  fitStage();
+})();
+</script>
+</body>
+</html>

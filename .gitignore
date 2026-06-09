@@ -1,0 +1,10 @@
+# Temporary verification artifacts
+_shot*.py
+_shot*.png
+*.tmp
+
+# OS / editor cruft
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
